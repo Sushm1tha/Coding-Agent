@@ -1,0 +1,1147 @@
+================================================================================
+                        SMART CODING AGENT - PROJECT DOCUMENTATION
+================================================================================
+
+Project Name: Smart Coding Agent
+Version: 1.0.0
+Created: December 2024
+Location: /home/gitaa/Agentic AI/Coding_agent
+
+================================================================================
+                                TABLE OF CONTENTS
+================================================================================
+
+1. PROJECT OVERVIEW
+2. ARCHITECTURE
+3. INSTALLATION & SETUP
+4. CONFIGURATION
+5. COMPONENTS
+   5.1 LLM Client (utils/llm_client.py)
+   5.2 Code Tools (tools/code_tools.py)
+   5.3 File Tools (tools/file_tools.py)
+   5.4 Coding Agent (agents/coding_agent.py)
+   5.5 Streamlit App (app.py)
+   5.6 CLI Interface (main.py)
+6. API REFERENCE
+7. USAGE EXAMPLES
+8. SUPPORTED LLM PROVIDERS
+9. DATA FILE OPERATIONS
+10. TROUBLESHOOTING
+11. EXTENDING THE PROJECT
+
+================================================================================
+                            1. PROJECT OVERVIEW
+================================================================================
+
+The Smart Coding Agent is an AI-powered coding assistant that provides:
+
+CORE CAPABILITIES:
+- Code Generation: Create code from natural language descriptions
+- Code Refactoring: Improve existing code quality and structure
+- Bug Fixing: Identify and fix bugs with detailed explanations
+- Code Analysis: Review code for quality, security, and performance
+- Code Explanation: Understand complex code with clear breakdowns
+- Test Generation: Automatically create unit tests
+- Code Conversion: Translate between programming languages
+- Documentation: Add docstrings and comments to code
+- Data Operations: Read, write, and analyze CSV/Excel files
+
+INTERFACES:
+- Streamlit Web UI: Modern, interactive web interface
+- CLI: Command-line interface for terminal users
+- Python API: Programmatic access for integration
+
+LLM PROVIDERS SUPPORTED:
+- Ollama (Local): Free, private, runs on your machine
+- OpenAI (Cloud): GPT-4o and other models
+- Anthropic (Cloud): Claude models
+
+================================================================================
+                              2. ARCHITECTURE
+================================================================================
+
+PROJECT STRUCTURE:
+------------------
+
+Coding_agent/
+│
+├── agents/                      # Agent Layer
+│   ├── __init__.py
+│   └── coding_agent.py          # Main orchestrator with intent detection
+│
+├── tools/                       # Tools Layer
+│   ├── __init__.py
+│   ├── code_tools.py            # Code manipulation operations
+│   └── file_tools.py            # File I/O operations
+│
+├── utils/                       # Utilities Layer
+│   ├── __init__.py
+│   └── llm_client.py            # Unified LLM API client
+│
+├── examples/                    # Examples
+│   └── example_usage.py         # Usage demonstrations
+│
+├── app.py                       # Streamlit Web Interface
+├── main.py                      # CLI Entry Point
+├── config.py                    # Configuration Management
+├── requirements.txt             # Python Dependencies
+├── .env.example                 # Environment Template
+└── README.md                    # Quick Start Guide
+
+
+ARCHITECTURE DIAGRAM:
+---------------------
+
+┌─────────────────────────────────────────────────────────────────┐
+│                        USER INTERFACES                          │
+├─────────────────────────────┬───────────────────────────────────┤
+│      Streamlit Web UI       │           CLI Interface           │
+│         (app.py)            │           (main.py)               │
+└─────────────────────────────┴───────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                        CODING AGENT                             │
+│                  (agents/coding_agent.py)                       │
+│                                                                 │
+│  • Intent Detection        • Conversation Management            │
+│  • Request Routing         • Response Formatting                │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+              ┌───────────────┴───────────────┐
+              ▼                               ▼
+┌─────────────────────────────┐ ┌─────────────────────────────────┐
+│        CODE TOOLS           │ │          FILE TOOLS             │
+│   (tools/code_tools.py)     │ │     (tools/file_tools.py)       │
+│                             │ │                                 │
+│  • generate_code()          │ │  • read_csv()                   │
+│  • refactor_code()          │ │  • read_excel()                 │
+│  • fix_bugs()               │ │  • write_csv()                  │
+│  • analyze_code()           │ │  • write_excel()                │
+│  • explain_code()           │ │  • analyze_data()               │
+│  • generate_tests()         │ │  • filter_data()                │
+│  • convert_code()           │ │  • merge_files()                │
+│  • add_documentation()      │ │  • get_column_stats()           │
+└─────────────────────────────┘ └─────────────────────────────────┘
+              │                               │
+              └───────────────┬───────────────┘
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                         LLM CLIENT                              │
+│                    (utils/llm_client.py)                        │
+│                                                                 │
+│  • Unified API for all providers                                │
+│  • Automatic provider detection                                 │
+│  • Error handling & retries                                     │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        ▼                     ▼                     ▼
+┌───────────────┐    ┌───────────────┐    ┌───────────────┐
+│    OLLAMA     │    │    OPENAI     │    │   ANTHROPIC   │
+│    (Local)    │    │    (Cloud)    │    │    (Cloud)    │
+│               │    │               │    │               │
+│  localhost:   │    │  api.openai.  │    │  api.anthropic│
+│    11434      │    │     com       │    │      .com     │
+└───────────────┘    └───────────────┘    └───────────────┘
+
+
+DATA FLOW:
+----------
+
+1. User Input → Interface (Streamlit/CLI)
+2. Interface → Coding Agent (intent detection)
+3. Coding Agent → Appropriate Tool (code/file)
+4. Tool → LLM Client (API call)
+5. LLM Client → LLM Provider (Ollama/OpenAI/Anthropic)
+6. Response flows back through the chain
+7. Formatted response → User
+
+================================================================================
+                          3. INSTALLATION & SETUP
+================================================================================
+
+PREREQUISITES:
+--------------
+- Python 3.8 or higher
+- pip (Python package manager)
+- Ollama (for local models) OR API keys for cloud providers
+
+STEP-BY-STEP INSTALLATION:
+--------------------------
+
+1. Navigate to project directory:
+
+   cd "/home/gitaa/Agentic AI/Coding_agent"
+
+2. Create virtual environment:
+
+   python -m venv venv
+
+3. Activate virtual environment:
+
+   # Linux/Mac:
+   source venv/bin/activate
+
+   # Windows:
+   venv\Scripts\activate
+
+4. Install dependencies:
+
+   pip install -r requirements.txt
+
+5. Create configuration file:
+
+   cp .env.example .env
+
+6. Edit .env with your settings (see Configuration section)
+
+7. For Ollama (local models):
+
+   # Install Ollama from https://ollama.ai
+   # Pull a model:
+   ollama pull llama3.2
+
+   # Start Ollama server:
+   ollama serve
+
+8. Run the application:
+
+   # Streamlit Web UI:
+   streamlit run app.py
+
+   # CLI:
+   python main.py
+
+================================================================================
+                            4. CONFIGURATION
+================================================================================
+
+ENVIRONMENT VARIABLES (.env file):
+----------------------------------
+
+# LLM Provider Selection
+# Options: 'ollama' (local), 'openai', 'anthropic'
+LLM_PROVIDER=ollama
+
+# Ollama Configuration (Local)
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=llama3.2
+
+# OpenAI Configuration (Cloud)
+OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_MODEL=gpt-4o
+
+# Anthropic Configuration (Cloud)
+ANTHROPIC_API_KEY=your_anthropic_api_key_here
+ANTHROPIC_MODEL=claude-sonnet-4-20250514
+
+# Agent Settings
+MAX_TOKENS=4096
+TEMPERATURE=0.1
+
+# File Settings
+MAX_FILE_SIZE_MB=10
+
+
+CONFIGURATION CLASS (config.py):
+--------------------------------
+
+The Config class provides:
+- Environment variable loading
+- Provider-specific settings
+- Helper methods for API keys and models
+- Ollama availability checking
+- Available models listing
+
+Key Methods:
+- Config.get_api_key(): Returns API key for current provider
+- Config.get_model(): Returns model name for current provider
+- Config.is_ollama_available(): Checks if Ollama is running
+- Config.get_available_ollama_models(): Lists installed Ollama models
+
+================================================================================
+                              5. COMPONENTS
+================================================================================
+
+5.1 LLM CLIENT (utils/llm_client.py)
+------------------------------------
+
+PURPOSE:
+Provides a unified interface for all LLM providers.
+
+CLASS: LLMClient
+
+INITIALIZATION:
+    client = LLMClient(provider="ollama", model="llama3.2")
+
+METHODS:
+
+    chat(messages, system_prompt, max_tokens, temperature)
+        Send a chat completion request.
+
+        Parameters:
+        - messages: List[Dict] - [{"role": "user", "content": "..."}]
+        - system_prompt: str - System instructions
+        - max_tokens: int - Maximum response length
+        - temperature: float - Randomness (0.0-1.0)
+
+        Returns: str - Assistant's response
+
+    generate_code(prompt, language)
+        Generate code from description.
+
+    refactor_code(code, instructions)
+        Improve existing code.
+
+    fix_bugs(code, error_message, context)
+        Debug and fix code issues.
+
+    explain_code(code)
+        Explain what code does.
+
+    analyze_data(data_description, analysis_request)
+        Generate data analysis code.
+
+STATIC METHODS:
+
+    get_available_models(provider)
+        List available models for a provider.
+
+    test_connection(provider, model)
+        Test connection to a provider.
+
+
+5.2 CODE TOOLS (tools/code_tools.py)
+------------------------------------
+
+PURPOSE:
+Provides code manipulation operations.
+
+CLASS: CodeTools
+
+INITIALIZATION:
+    tools = CodeTools(llm_client=None)  # Creates default client if None
+
+METHODS:
+
+    generate_code(description, language, include_tests, include_docstrings)
+        Generate code from natural language.
+
+        Parameters:
+        - description: str - What the code should do
+        - language: str - Programming language (default: "python")
+        - include_tests: bool - Generate unit tests (default: False)
+        - include_docstrings: bool - Add documentation (default: True)
+
+        Returns: Dict with 'code', 'explanation', 'tests'
+
+    refactor_code(code, refactor_type, instructions)
+        Refactor existing code.
+
+        Parameters:
+        - code: str - Code to refactor
+        - refactor_type: str - "general", "performance", "readability", "security"
+        - instructions: str - Specific refactoring instructions
+
+        Returns: Dict with 'refactored_code', 'changes', 'explanation'
+
+    fix_bugs(code, error_message, expected_behavior, actual_behavior)
+        Find and fix bugs.
+
+        Returns: Dict with 'fixed_code', 'bugs_found', 'fixes_applied', 'root_cause'
+
+    analyze_code(code, analysis_type)
+        Analyze code quality.
+
+        Parameters:
+        - analysis_type: str - "full", "security", "performance", "complexity"
+
+        Returns: Dict with 'analysis', 'type'
+
+    explain_code(code, detail_level)
+        Explain code functionality.
+
+        Parameters:
+        - detail_level: str - "brief", "medium", "detailed"
+
+        Returns: str - Explanation
+
+    convert_code(code, source_language, target_language)
+        Convert between programming languages.
+
+        Returns: Dict with 'converted_code', 'source_language', 'target_language'
+
+    generate_tests(code, test_framework)
+        Generate unit tests.
+
+        Parameters:
+        - test_framework: str - "pytest", "unittest", "jest", "mocha"
+
+        Returns: Dict with 'tests', 'framework'
+
+    add_documentation(code, doc_style)
+        Add documentation to code.
+
+        Parameters:
+        - doc_style: str - "google", "numpy", "sphinx"
+
+        Returns: Dict with 'documented_code', 'style'
+
+    validate_python_syntax(code)
+        Check Python code for syntax errors.
+
+        Returns: Dict with 'valid', 'errors'
+
+    run_python_code(code, timeout, capture_output)
+        Execute Python code.
+
+        Returns: Dict with 'success', 'output', 'error', 'return_code'
+
+
+5.3 FILE TOOLS (tools/file_tools.py)
+------------------------------------
+
+PURPOSE:
+Provides CSV/Excel file operations.
+
+CLASS: FileTools
+
+INITIALIZATION:
+    tools = FileTools(llm_client=None)
+
+METHODS:
+
+    read_csv(file_path, encoding, delimiter, **kwargs)
+        Read CSV file into DataFrame.
+
+        Returns: Dict with 'data', 'columns', 'shape', 'dtypes', 'preview', 'summary'
+
+    read_excel(file_path, sheet_name, **kwargs)
+        Read Excel file.
+
+        Returns: Dict with 'data', 'columns', 'shape', 'sheets', 'current_sheet'
+
+    write_csv(data, file_path, index, encoding)
+        Write data to CSV.
+
+        Returns: Dict with 'success', 'file_path', 'rows_written'
+
+    write_excel(data, file_path, sheet_name, index)
+        Write data to Excel.
+
+        Returns: Dict with 'success', 'file_path', 'sheet_name'
+
+    get_file_info(file_path)
+        Get file metadata.
+
+        Returns: Dict with 'name', 'extension', 'size_bytes', 'size_readable'
+
+    analyze_data(file_path, analysis_request)
+        Generate analysis code for data file.
+
+        Returns: Dict with 'code', 'data_info'
+
+    generate_data_transformation_code(file_path, transformation)
+        Generate code for data transformation.
+
+        Returns: Dict with 'code'
+
+    merge_files(file_paths, output_path, merge_type)
+        Merge multiple data files.
+
+        Parameters:
+        - merge_type: str - "concat" (vertical) or "join" (horizontal)
+
+        Returns: Dict with 'output_path', 'files_merged', 'result_shape'
+
+    filter_data(file_path, conditions, output_path)
+        Filter data based on conditions.
+
+        Conditions format:
+        - Simple: {"column": value}
+        - Operators: {"column": {"gt": 10}} (gt, lt, gte, lte, eq, ne, contains, in)
+
+        Returns: Dict with 'filtered_rows', 'data', 'preview'
+
+    get_column_stats(file_path, column)
+        Get statistics for a column.
+
+        Returns: Dict with 'mean', 'median', 'std', 'min', 'max', 'quartiles'
+
+    read_code_file(file_path)
+        Read a code file.
+
+        Returns: Dict with 'content', 'lines', 'size'
+
+    write_code_file(file_path, content, create_dirs)
+        Write content to file.
+
+        Returns: Dict with 'success', 'bytes_written'
+
+
+5.4 CODING AGENT (agents/coding_agent.py)
+-----------------------------------------
+
+PURPOSE:
+Main orchestrator that routes requests to appropriate tools.
+
+CLASS: CodingAgent
+
+INITIALIZATION:
+    agent = CodingAgent(provider="ollama")
+
+ATTRIBUTES:
+- llm: LLMClient instance
+- code_tools: CodeTools instance
+- file_tools: FileTools instance
+- conversation_history: List of messages
+- context: Session context data
+
+METHODS:
+
+    chat(message)
+        Main conversation interface.
+        Analyzes intent and routes to appropriate handler.
+
+        Returns: str - Agent's response
+
+    process_file(file_path, operation)
+        Process a code file with a specific operation.
+
+        Parameters:
+        - operation: str - "refactor", "fix", "analyze", "document", "test"
+
+        Returns: Operation result dict
+
+    clear_history()
+        Clear conversation history.
+
+    get_history()
+        Get conversation history.
+
+        Returns: List[Dict]
+
+    save_session(file_path)
+        Save session to JSON file.
+
+        Returns: bool - Success status
+
+    load_session(file_path)
+        Load session from JSON file.
+
+        Returns: bool - Success status
+
+INTENT DETECTION:
+The agent automatically detects user intent based on keywords:
+- generate: "generate", "create", "write", "make", "build"
+- refactor: "refactor", "improve", "optimize", "clean up"
+- fix: "fix", "debug", "error", "bug", "issue"
+- explain: "explain", "what does", "how does"
+- analyze: "analyze", "review", "check", "evaluate"
+- data: "csv", "excel", "xlsx", "data file"
+- test: "test", "unit test", "pytest"
+- convert: "convert", "translate", "transform"
+- document: "document", "docstring", "add comments"
+
+
+5.5 STREAMLIT APP (app.py)
+--------------------------
+
+PURPOSE:
+Modern web interface for the coding agent.
+
+FEATURES:
+- Provider/model selection in sidebar
+- Real-time Ollama status detection
+- API key input for cloud providers
+- Connection testing
+- Three main tabs: Chat, Tools, Data
+
+TABS:
+
+Chat Tab:
+- Natural conversation interface
+- Message history display
+- Streaming responses
+
+Tools Tab:
+- Generate Code: Description → code with optional tests
+- Refactor Code: Paste code → improved version
+- Fix Bugs: Buggy code → fixed code with explanations
+- Analyze Code: Code → quality analysis
+- Explain Code: Code → detailed explanation
+- Generate Tests: Code → unit tests
+- Convert Code: Source → target language
+- Add Documentation: Code → documented code
+
+Data Tab:
+- File upload (CSV/Excel)
+- Data preview
+- Column information
+- Summary statistics
+- Natural language data analysis
+
+RUNNING:
+    streamlit run app.py
+
+    Default URL: http://localhost:8501
+
+
+5.6 CLI INTERFACE (main.py)
+---------------------------
+
+PURPOSE:
+Command-line interface for terminal users.
+
+RUNNING:
+    python main.py              # Interactive mode
+    python main.py generate     # Direct command
+    python main.py --provider openai  # Specify provider
+
+INTERACTIVE COMMANDS:
+- help: Show available commands
+- quit/exit: Exit application
+- clear: Clear conversation history
+- /generate <desc>: Generate code
+- /refactor: Refactor code
+- /fix: Fix bugs
+- /analyze: Analyze code
+- /explain: Explain code
+- /test: Generate tests
+- /document: Add documentation
+- /convert: Convert code
+- /read <file>: Read data file
+- /file <path> <operation>: Process code file
+- /save <file>: Save session
+- /load <file>: Load session
+
+COMMAND-LINE ARGUMENTS:
+    python main.py generate "description" --language python --tests
+    python main.py refactor --file code.py
+    python main.py fix --file buggy.py
+    python main.py analyze --file code.py
+    python main.py data --file data.csv
+
+================================================================================
+                            6. API REFERENCE
+================================================================================
+
+QUICK REFERENCE:
+----------------
+
+# Initialize agent
+from agents.coding_agent import CodingAgent
+agent = CodingAgent(provider="ollama")  # or "openai", "anthropic"
+
+# Chat interface
+response = agent.chat("Your request here")
+
+# Direct tool access
+result = agent.code_tools.generate_code("description", "python")
+result = agent.code_tools.refactor_code(code, "performance")
+result = agent.code_tools.fix_bugs(code, error_message)
+result = agent.code_tools.analyze_code(code, "security")
+result = agent.code_tools.explain_code(code)
+result = agent.code_tools.generate_tests(code, "pytest")
+result = agent.code_tools.convert_code(code, "python", "javascript")
+result = agent.code_tools.add_documentation(code, "google")
+
+# File operations
+result = agent.file_tools.read_csv("data.csv")
+result = agent.file_tools.read_excel("data.xlsx")
+result = agent.file_tools.analyze_data("file.csv", "find trends")
+result = agent.file_tools.filter_data("file.csv", {"age": {"gt": 30}})
+result = agent.file_tools.get_column_stats("file.csv", "salary")
+
+# LLM client direct access
+from utils.llm_client import LLMClient
+client = LLMClient(provider="ollama", model="codellama")
+response = client.chat([{"role": "user", "content": "Hello"}])
+
+================================================================================
+                            7. USAGE EXAMPLES
+================================================================================
+
+EXAMPLE 1: Generate Code
+------------------------
+
+from agents.coding_agent import CodingAgent
+
+agent = CodingAgent()
+
+# Using chat interface
+response = agent.chat("Create a Python function to validate email addresses")
+print(response)
+
+# Using direct tool
+result = agent.code_tools.generate_code(
+    description="A function to validate email addresses using regex",
+    language="python",
+    include_tests=True
+)
+print(result['code'])
+print(result['tests'])
+
+
+EXAMPLE 2: Refactor Code
+------------------------
+
+code = '''
+def f(x,y):
+    if x>0:
+        if y>0:
+            return x+y
+        else:
+            return x
+    else:
+        return 0
+'''
+
+result = agent.code_tools.refactor_code(
+    code=code,
+    refactor_type="readability"
+)
+
+print("Refactored:")
+print(result['refactored_code'])
+print("\nChanges:")
+for change in result['changes']:
+    print(f"  - {change}")
+
+
+EXAMPLE 3: Fix Bugs
+-------------------
+
+buggy_code = '''
+def calculate_average(numbers):
+    total = 0
+    for num in numbers:
+        total += num
+    return total / len(numbers)
+'''
+
+result = agent.code_tools.fix_bugs(
+    code=buggy_code,
+    error_message="ZeroDivisionError when list is empty"
+)
+
+print("Bugs found:")
+for bug in result['bugs_found']:
+    print(f"  - {bug}")
+
+print("\nFixed code:")
+print(result['fixed_code'])
+
+
+EXAMPLE 4: Analyze Data File
+----------------------------
+
+from tools.file_tools import FileTools
+
+file_tools = FileTools()
+
+# Read CSV
+result = file_tools.read_csv("sales_data.csv")
+print(f"Rows: {result['shape'][0]}, Columns: {result['shape'][1]}")
+print(f"Columns: {result['columns']}")
+
+# Get column statistics
+stats = file_tools.get_column_stats("sales_data.csv", "revenue")
+print(f"Mean revenue: ${stats['mean']:,.2f}")
+print(f"Max revenue: ${stats['max']:,.2f}")
+
+# Generate analysis code
+analysis = file_tools.analyze_data(
+    "sales_data.csv",
+    "Calculate monthly revenue trends and identify top products"
+)
+print(analysis['code'])
+
+
+EXAMPLE 5: Multi-turn Conversation
+----------------------------------
+
+agent = CodingAgent()
+
+# First turn
+response1 = agent.chat("Create a Python class for a Bank Account")
+print(response1)
+
+# Second turn (builds on previous)
+response2 = agent.chat("Add a method to calculate compound interest")
+print(response2)
+
+# Third turn
+response3 = agent.chat("Now add input validation")
+print(response3)
+
+# Save session for later
+agent.save_session("bank_account_session.json")
+
+
+EXAMPLE 6: Convert Code Between Languages
+-----------------------------------------
+
+python_code = '''
+def fibonacci(n):
+    if n <= 1:
+        return n
+    return fibonacci(n-1) + fibonacci(n-2)
+'''
+
+result = agent.code_tools.convert_code(
+    code=python_code,
+    source_language="python",
+    target_language="javascript"
+)
+
+print("JavaScript version:")
+print(result['converted_code'])
+
+================================================================================
+                        8. SUPPORTED LLM PROVIDERS
+================================================================================
+
+OLLAMA (LOCAL - RECOMMENDED)
+----------------------------
+Website: https://ollama.ai
+
+Advantages:
+- Free to use
+- Runs locally (privacy)
+- No API key required
+- Works offline
+- Many model options
+
+Setup:
+1. Install from https://ollama.ai
+2. Pull a model: ollama pull llama3.2
+3. Start server: ollama serve
+4. Set in .env: LLM_PROVIDER=ollama
+
+Recommended Models:
+- llama3.2: General purpose, good for coding
+- codellama: Specialized for code
+- deepseek-coder: Excellent for code generation
+- qwen2.5-coder: Strong coding model
+- mistral: Fast, general purpose
+
+Model Commands:
+    ollama list              # List installed models
+    ollama pull <model>      # Download model
+    ollama run <model>       # Interactive chat
+    ollama serve             # Start API server
+
+
+OPENAI (CLOUD)
+--------------
+Website: https://platform.openai.com
+
+Advantages:
+- High quality responses
+- GPT-4o is very capable
+- Reliable API
+
+Setup:
+1. Get API key from https://platform.openai.com/api-keys
+2. Set in .env:
+   LLM_PROVIDER=openai
+   OPENAI_API_KEY=sk-...
+   OPENAI_MODEL=gpt-4o
+
+Available Models:
+- gpt-4o: Best quality
+- gpt-4o-mini: Faster, cheaper
+- gpt-4-turbo: Previous generation
+- gpt-3.5-turbo: Budget option
+
+
+ANTHROPIC (CLOUD)
+-----------------
+Website: https://www.anthropic.com
+
+Advantages:
+- Claude models are excellent for code
+- Long context window
+- Good at following instructions
+
+Setup:
+1. Get API key from https://console.anthropic.com
+2. Set in .env:
+   LLM_PROVIDER=anthropic
+   ANTHROPIC_API_KEY=sk-ant-...
+   ANTHROPIC_MODEL=claude-sonnet-4-20250514
+
+Available Models:
+- claude-sonnet-4-20250514: Balanced
+- claude-opus-4-20250514: Most capable
+- claude-3-5-sonnet-20241022: Previous version
+
+================================================================================
+                          9. DATA FILE OPERATIONS
+================================================================================
+
+SUPPORTED FILE FORMATS:
+-----------------------
+- CSV (.csv): Comma-separated values
+- Excel (.xlsx): Modern Excel format
+- Excel (.xls): Legacy Excel format
+
+READING FILES:
+--------------
+
+# CSV
+result = file_tools.read_csv(
+    file_path="data.csv",
+    encoding="utf-8",      # File encoding
+    delimiter=","          # Column separator
+)
+
+# Excel
+result = file_tools.read_excel(
+    file_path="data.xlsx",
+    sheet_name=0           # Sheet index or name
+)
+
+# Access results
+df = result['data']           # pandas DataFrame
+columns = result['columns']   # List of column names
+shape = result['shape']       # (rows, columns)
+dtypes = result['dtypes']     # Column data types
+preview = result['preview']   # First 10 rows as dict
+
+
+WRITING FILES:
+--------------
+
+# Write CSV
+file_tools.write_csv(
+    data=dataframe,
+    file_path="output.csv",
+    index=False
+)
+
+# Write Excel
+file_tools.write_excel(
+    data=dataframe,
+    file_path="output.xlsx",
+    sheet_name="Results"
+)
+
+
+FILTERING DATA:
+---------------
+
+# Simple equality
+result = file_tools.filter_data(
+    file_path="data.csv",
+    conditions={"status": "active"}
+)
+
+# With operators
+result = file_tools.filter_data(
+    file_path="data.csv",
+    conditions={
+        "age": {"gt": 25},           # greater than
+        "salary": {"gte": 50000},    # greater than or equal
+        "department": {"in": ["IT", "HR"]}  # in list
+    },
+    output_path="filtered.csv"       # Save result
+)
+
+# Available operators:
+# eq: equal (default)
+# ne: not equal
+# gt: greater than
+# lt: less than
+# gte: greater than or equal
+# lte: less than or equal
+# contains: string contains
+# in: value in list
+
+
+COLUMN STATISTICS:
+------------------
+
+stats = file_tools.get_column_stats("data.csv", "salary")
+
+# Numeric columns:
+stats['mean']       # Average
+stats['median']     # Median
+stats['std']        # Standard deviation
+stats['min']        # Minimum
+stats['max']        # Maximum
+stats['quartiles']  # 25%, 50%, 75%
+
+# Text columns:
+stats['top_values']  # Most common values
+
+
+MERGING FILES:
+--------------
+
+# Vertical concatenation (stack rows)
+result = file_tools.merge_files(
+    file_paths=["data1.csv", "data2.csv"],
+    output_path="merged.csv",
+    merge_type="concat"
+)
+
+# Horizontal join (merge columns)
+result = file_tools.merge_files(
+    file_paths=["data1.csv", "data2.csv"],
+    output_path="merged.csv",
+    merge_type="join"
+)
+
+================================================================================
+                           10. TROUBLESHOOTING
+================================================================================
+
+COMMON ISSUES:
+--------------
+
+1. "Cannot connect to Ollama"
+   - Make sure Ollama is installed
+   - Run: ollama serve
+   - Check OLLAMA_BASE_URL in .env (default: http://localhost:11434)
+
+2. "Model not found"
+   - Pull the model first: ollama pull llama3.2
+   - Check available models: ollama list
+
+3. "API key invalid" (OpenAI/Anthropic)
+   - Verify API key in .env file
+   - Check for extra spaces or quotes
+   - Ensure key has not expired
+
+4. "Module not found"
+   - Activate virtual environment: source venv/bin/activate
+   - Install dependencies: pip install -r requirements.txt
+
+5. "Streamlit not starting"
+   - Check if port 8501 is in use
+   - Try: streamlit run app.py --server.port 8502
+
+6. "Slow responses"
+   - Ollama: Try a smaller model (llama3.2 instead of llama3.1:70b)
+   - Reduce MAX_TOKENS in .env
+   - Check system resources
+
+7. "Out of memory"
+   - Use a smaller Ollama model
+   - Close other applications
+   - Reduce context/history
+
+
+DEBUGGING:
+----------
+
+# Test Ollama connection
+curl http://localhost:11434/api/tags
+
+# Test from Python
+from utils.llm_client import LLMClient
+result = LLMClient.test_connection("ollama", "llama3.2")
+print(result)
+
+# Check configuration
+from config import Config
+print(f"Provider: {Config.LLM_PROVIDER}")
+print(f"Model: {Config.get_model()}")
+print(f"Ollama available: {Config.is_ollama_available()}")
+
+================================================================================
+                         11. EXTENDING THE PROJECT
+================================================================================
+
+ADDING A NEW TOOL:
+------------------
+
+1. Create tool function in tools/code_tools.py or tools/file_tools.py:
+
+    def new_tool(self, param1: str, param2: int) -> Dict[str, Any]:
+        """
+        Description of what this tool does.
+
+        Args:
+            param1: Description
+            param2: Description
+
+        Returns:
+            Dict with results
+        """
+        prompt = f"Your prompt here: {param1}"
+
+        response = self.llm.chat(
+            messages=[{"role": "user", "content": prompt}],
+            system_prompt="Your system prompt"
+        )
+
+        return {"result": response}
+
+2. Add intent detection in agents/coding_agent.py:
+
+    # In _analyze_intent method, add pattern:
+    "new_intent": [r"keyword1", r"keyword2"]
+
+    # Add handler method:
+    def _handle_new_intent(self, message: str, intent: Dict) -> str:
+        result = self.code_tools.new_tool(...)
+        return f"Result: {result}"
+
+    # Add to chat routing in chat() method
+
+3. Add to Streamlit UI in app.py (Tools tab)
+
+4. Add to CLI in main.py
+
+
+ADDING A NEW LLM PROVIDER:
+--------------------------
+
+1. Add configuration in config.py:
+
+    NEW_PROVIDER_API_KEY = os.getenv("NEW_PROVIDER_API_KEY", "")
+    NEW_PROVIDER_MODEL = os.getenv("NEW_PROVIDER_MODEL", "default-model")
+
+2. Add to LLMClient in utils/llm_client.py:
+
+    # In _initialize_client:
+    elif self.provider == "new_provider":
+        # Initialize client
+
+    # Add chat method:
+    def _new_provider_chat(self, messages, system_prompt, max_tokens, temperature):
+        # Implementation
+
+3. Update .env.example with new provider settings
+
+4. Add to Streamlit provider selection in app.py
+
+
+ADDING FILE FORMAT SUPPORT:
+---------------------------
+
+1. Add reader in tools/file_tools.py:
+
+    def read_new_format(self, file_path: str, **kwargs) -> Dict[str, Any]:
+        # Parse file
+        # Return standard dict format
+
+2. Update analyze_data and other methods to handle new format
+
+3. Update Streamlit file uploader accepted types
+
+
+================================================================================
+                              END OF DOCUMENTATION
+================================================================================
+
+For additional help:
+- README.md: Quick start guide
+- examples/example_usage.py: Code examples
+- GitHub Issues: Report bugs or request features
+
+================================================================================

@@ -1,0 +1,20 @@
+# Smart Coding Agent - Dependencies
+
+# Web Interface
+streamlit>=1.28.0
+
+# LLM Providers
+openai>=1.0.0          # OpenAI API (optional)
+anthropic>=0.18.0      # Anthropic API (optional)
+requests>=2.31.0       # For Ollama REST API
+
+# Environment & Configuration
+python-dotenv>=1.0.0
+
+# Data Processing
+pandas>=2.0.0
+openpyxl>=3.1.0        # Excel .xlsx support
+xlrd>=2.0.0            # Legacy Excel support
+
+# Optional: Additional utilities
+numpy>=1.24.0
