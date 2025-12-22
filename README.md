@@ -109,28 +109,7 @@ python main.py
 | `/analyze` | Analyze code |
 | `/test` | Generate tests |
 
-## Python API
 
-```python
-from agents.coding_agent import CodingAgent
-
-# Use Ollama (default)
-agent = CodingAgent()
-
-# Or specify provider
-agent = CodingAgent(provider="openai")
-
-# Chat naturally
-response = agent.chat("Create a Python function to validate emails")
-print(response)
-
-# Use specific tools
-result = agent.code_tools.generate_code(
-    description="Sort a list of dictionaries by key",
-    language="python"
-)
-print(result['code'])
-```
 
 ## Project Structure
 
@@ -198,6 +177,4 @@ TEMPERATURE=0.1
 - Ollama (for local models) or API keys for cloud providers
 - See `requirements.txt` for Python dependencies
 
-## License
 
-MIT License
