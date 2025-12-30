@@ -68,13 +68,24 @@ def init_session_state():
         st.session_state.provider = Config.LLM_PROVIDER
     if "model" not in st.session_state:
         st.session_state.model = Config.get_model()
+    # Store API keys in session state (per-user, not shared)
+    if "openai_api_key" not in st.session_state:
+        st.session_state.openai_api_key = ""
+    if "anthropic_api_key" not in st.session_state:
+        st.session_state.anthropic_api_key = ""
 
 
 def get_or_create_agent():
     """Get existing agent or create new one."""
     if st.session_state.agent is None:
         try:
-            st.session_state.agent = CodingAgent(provider=st.session_state.provider)
+            # Set API keys from session state before creating agent
+            provider = st.session_state.provider
+            if provider == "openai" and st.session_state.openai_api_key:
+                Config.OPENAI_API_KEY = st.session_state.openai_api_key
+            elif provider == "anthropic" and st.session_state.anthropic_api_key:
+                Config.ANTHROPIC_API_KEY = st.session_state.anthropic_api_key
+            st.session_state.agent = CodingAgent(provider=provider)
         except Exception as e:
             st.error(f"Failed to initialize agent: {e}")
             return None
@@ -124,26 +135,24 @@ def render_sidebar():
                 key="model_input"
             )
 
-        # API Keys (for cloud providers)
+        # API Keys (for cloud providers) - stored in session state per user
         if provider == "openai":
             api_key = st.text_input(
                 "OpenAI API Key",
                 type="password",
-                value=Config.OPENAI_API_KEY,
+                value=st.session_state.openai_api_key,
                 key="openai_key"
             )
-            if api_key:
-                Config.OPENAI_API_KEY = api_key
+            st.session_state.openai_api_key = api_key
 
         elif provider == "anthropic":
             api_key = st.text_input(
                 "Anthropic API Key",
                 type="password",
-                value=Config.ANTHROPIC_API_KEY,
+                value=st.session_state.anthropic_api_key,
                 key="anthropic_key"
             )
-            if api_key:
-                Config.ANTHROPIC_API_KEY = api_key
+            st.session_state.anthropic_api_key = api_key
 
         # Apply settings button
         if st.button("Apply Settings", type="primary"):
